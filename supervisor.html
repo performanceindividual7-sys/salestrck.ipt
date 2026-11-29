@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b52">
+<link rel="manifest" href="supervisor.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>salestracker</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--b:#0f6b52;--dk:#0b3d2e;--gold:#e1b12c;--sf:#eef3f1;--mu:#5f6f68}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#fff;color:#12201a}
+.w{max-width:680px;margin:auto;min-height:100vh;padding-bottom:90px}.main{padding:0 16px}
+.ttl{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}.ttl h1{font-size:26px;font-weight:800;margin:0;letter-spacing:-.5px}
+h2{font-size:16px;margin:0 0 10px}small{display:block;color:var(--mu);font-size:12px}
+input,select{width:100%;background:var(--sf);border:0;border-radius:14px;padding:13px 16px;margin-bottom:10px;font:inherit;color:#12201a}
+.card input,.card select{background:#fff}
+button{font:inherit;border:0;cursor:pointer;border-radius:14px;padding:12px 16px;background:var(--sf);color:#12201a;font-weight:600;width:100%}
+.card button:not(.gbtn):not(.x):not(.tp):not(.mn){background:#fff;border:1px solid #d9e2de}
+button:disabled{opacity:.6}.gbtn{background:var(--b)!important;color:#fff;border:0!important}.r{display:flex;gap:8px}.r>*{flex:1;min-width:0}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:700;flex:none;font-size:14px;position:relative;overflow:hidden}
+.av.m{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff}.av.f{background:linear-gradient(135deg,#db2777,#be185d);color:#fff}.av:not(.m):not(.f){background:linear-gradient(135deg,var(--b),var(--dk));color:#fff}.av svg{width:72%;height:72%;display:block}.av.sm{width:38px;height:38px;font-size:12px}.av.lg{width:62px;height:62px;font-size:20px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:2px 0 14px}.st{flex:none;width:60px;text-align:center;font-size:12px;font-weight:600}.st .av{margin:0 auto 4px;width:54px;height:54px}
+.hero{background:var(--dk);color:#fff;border-radius:20px;padding:18px;margin:4px 0 14px}.hero small{color:#ffffffb3}.big{font-size:36px;font-weight:800;letter-spacing:-1px;margin:4px 0;color:var(--gold)}
+.card{background:var(--sf);border-radius:18px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.grid .card{margin:0}
+.grid .hl{background:var(--gold);color:var(--dk)}.grid .hl small{color:#5a4510}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--b);color:#fff;display:grid;place-items:center;margin-bottom:8px}.hl .ic{background:var(--dk);color:var(--gold)}
+.pn{font-weight:600;font-size:14px;line-height:1.2;min-height:34px}.pv{font-size:24px;font-weight:800;margin-top:4px}
+.s{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{padding:8px;border-bottom:1px solid #d9e2de;text-align:left;white-space:nowrap}th{color:var(--mu)}
+.ent{display:flex;align-items:center;gap:12px;padding:8px 0}.ent .tx{flex:1;min-width:0}.ent .tx b{display:block}.ent .rt{text-align:right}
+.x{width:32px;height:32px;padding:0;flex:none;color:var(--mu)}
+.pill{display:inline-block;background:#dff0e8;color:var(--b);border-radius:999px;padding:1px 10px;font-weight:600;font-size:12px}
+.lr{display:flex;align-items:center;gap:8px;padding:8px 0}.lr>div{flex:1}.lr button{width:auto;padding:9px 16px}
+.taps{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tap{display:flex;gap:6px}
+.tp{flex:1;background:#fff;border:2px solid var(--b);color:var(--dk);display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:13px;padding:10px;gap:6px}
+.tp:active{background:var(--b);color:#fff}.cnt{background:var(--b);color:#fff;border-radius:999px;min-width:28px;padding:2px 8px;text-align:center;font-size:14px}
+.mn{width:36px;padding:0;background:#fff;border:2px solid #d9e2de;color:var(--mu)}
+.tk{background:#fff;border-radius:14px;padding:12px;margin-bottom:8px;border-left:5px solid var(--gold)}
+.tk.pending{border-left-color:var(--gold)}.tk.approved{border-left-color:#2e9e5b}.tk.rejected{border-left-color:#9aa5a0}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:11px;font-weight:700}
+.badge.pending{background:#fbeec5;color:#7a5b00}.badge.approved{background:#dff0e8;color:#0f6b52}.badge.rejected{background:#e8ebea;color:#5f6f68}
+.banner{background:#fbeec5;color:#5a4510;border-radius:14px;padding:12px;margin-bottom:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dfe5e2;padding:4px 0 calc(4px + env(safe-area-inset-bottom));z-index:5}
+.nav>div{display:flex;max-width:680px;margin:auto}.nb{flex:1;background:none;color:var(--mu);font-size:10.5px;padding:6px 0;border-radius:0}.nb svg{display:block;margin:0 auto 2px}.nb.on{color:var(--b)}
+.auth{text-align:center;padding-top:36px}.lg{width:76px;height:76px;border-radius:50%;background:var(--dk);color:var(--gold);display:grid;place-items:center;margin:0 auto 10px}
+.auth h1{margin:0;font-size:30px;letter-spacing:-1px}.auth input,.auth select{text-align:left}
+.pw{position:relative}.eye{position:absolute;right:4px;top:3px;width:auto!important;background:none!important;border:0!important;padding:9px;color:var(--mu)}
+.bar{height:6px;border-radius:3px;background:#dfe5e2;margin:-4px 0 10px;overflow:hidden}.bar i{display:block;height:100%;width:0;transition:.2s}
+.lnk{display:block;text-align:center;color:var(--b);font-weight:600;margin-top:16px;cursor:pointer}.lnk.dim{color:var(--mu);font-weight:400;font-size:13px}
+.fbtn{display:block;text-align:center;background:#fff;border:1px solid #d9e2de;border-radius:14px;padding:12px;font-weight:600;cursor:pointer;margin:8px 0}
+.pad{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.dots{display:flex;gap:14px;margin:18px 0}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #b8c4be}.dots i.f{background:var(--b);border-color:var(--b)}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px;margin:6px 0}.keys button{width:76px;height:76px;border-radius:50%;font-size:26px;font-weight:500;padding:0;background:var(--sf)}
+textarea{width:100%;background:#fff;border:0;border-radius:14px;padding:13px 16px;margin-bottom:10px;font:inherit;color:#12201a;resize:vertical}
+details>summary{list-style:none}details>summary::-webkit-details-marker{display:none}
+
+.kpi-bar{height:10px;border-radius:5px;background:#dfe5e2;overflow:hidden;margin:6px 0 2px}
+.kpi-fill{height:100%;border-radius:5px;transition:.4s;background:var(--b)}
+.kpi-fill.warn{background:var(--gold)}
+.kpi-fill.danger{background:#e55353}
+.kpi-fill.done{background:#2e9e5b}
+.pct-badge{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px}
+.pct-badge.done{background:#dff0e8;color:#0f6b52}
+.pct-badge.warn{background:#fbeec5;color:#7a5b00}
+.pct-badge.danger{background:#fde8e8;color:#9b1c1c}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #eef3f1}
+.stat-row:last-child{border-bottom:none}
+.rank-1{color:#c8942a;font-weight:800}
+.rank-2{color:#888;font-weight:700}
+.rank-3{color:#a16a3a;font-weight:700}
+.action-item{background:#fff;border-left:4px solid var(--b);border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.action-item.urgent{border-left-color:#e55353}
+.action-item.ok{border-left-color:#2e9e5b}
+.hist-bar-wrap{display:flex;align-items:flex-end;gap:4px;height:60px;margin-top:8px}
+.hist-bar{flex:1;border-radius:4px 4px 0 0;background:var(--b);opacity:.7;min-height:4px;transition:.3s}
+.hist-bar.cur{opacity:1}
+.hist-label{font-size:9px;color:var(--mu);text-align:center;margin-top:2px}
+.target-input-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.target-input-row input{margin-bottom:0;width:auto;flex:1}
+.target-input-row label{font-size:12px;color:var(--mu);white-space:nowrap;min-width:60px}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const SUPABASE_URL='https://gsdztujuhnjuiaiwwwwn.supabase.co', SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdzZHp0dWp1aG5qdWlhaXd3d3duIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4MDAyNDAsImV4cCI6MjExMTM3NjI0MH0.zsteClFFA5PRA9nbYvViZYFnSpFGhPRzPhkt3bOxhEg', ROLE='supervisor';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const DEFAULTS=[['Palawan Pay Recruit','Recruit','tap'],['Verified Account','Verified','tap'],['Visa Card Activation','Visa','tap'],['Palasave Account Opening','Palasave','tap'],
+ ['Protektodo Insurance','Insurance','amt'],['Palawan Gold','Gold','amt'],['Rematado','Rematado','amt']];
+const TK={n:'TakeOut Pawn',s:'TakeOut',k:'tk',active:true};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const peso=n=>'₱'+Number(n).toLocaleString('en-PH');
+const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lset=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
+const svg=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ini=n=>String(n||'?').split(' ').filter(Boolean).map(w=>w[0]).slice(0,3).join('').toUpperCase();
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const fd=d=>new Date(d+'T00:00').toLocaleDateString('en-PH',{day:'numeric',month:'short'});
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const hasPin=u=>!!ls('pin_'+u);
+const killPad=()=>document.querySelectorAll('.pad').forEach(e=>e.remove());
+const toEmail=s=>s.includes('@')?s.trim():s.trim().toLowerCase().replace(/[^a-z0-9]/g,'')+'@salestracker.app';
+const AVI={M:'<circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/>',
+ F:'<path d="M6.5 10a5.5 5.5 0 0 1 11 0v7l2 2v2h-15v-2l2-2z" fill="currentColor" opacity=".4"/><circle cx="12" cy="9.5" r="3.6" fill="currentColor"/><path d="M5 21.5c0-3.5 3.1-6 7-6s7 2.5 7 6z" fill="currentColor"/>'};
+const avatar=(p,c='')=>{const g=p&&p.gender;return `<div class="av ${c} ${g==='F'?'f':g==='M'?'m':''}">${g?`<svg viewBox="0 0 24 24" width="72%" height="72%">${AVI[g]}</svg>`:esc(ini(p&&p.name))}</div>`};
+const IC={tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+ 'Palawan Pay Recruit':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M19 8v6M16 11h6"/>',
+ 'Verified Account':'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
+ 'Visa Card Activation':'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+ 'Palasave Account Opening':'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
+ 'Protektodo Insurance':'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ 'Palawan Gold':'<circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.6-.9-1.5-1.2-2.5-1.2-1.4 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2c-1 0-1.9-.4-2.5-1.2M12 6v2M12 16v2"/>',
+ 'Rematado':'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+ 'TakeOut Pawn':'<path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/>'};
+const icon=n=>svg(IC[n]||IC.tag);
+let me,people=[],rows=[],srv=[],prods=[],PL=[],month=today().slice(0,7),subbed=false,tab='dash',unlocked=false,authMode=null,tries=0,isM=false,isS=false,tks=[],tksSrv=[],tkf='pending',ainfo=null,brs=[],fails=0,offline=false,syncing=false,lastAct=Date.now();
+const pf=id=>people.find(p=>p.id===id),nm=id=>(pf(id)||{}).name||'?';
+const actTaps=()=>prods.filter(p=>p.active&&p.k==='tap'),actAmts=()=>prods.filter(p=>p.active&&p.k==='amt');
+function plist(rs){
+  const names=new Set(prods.map(p=>p.n));
+  const base=prods.filter(p=>p.active||rs.some(r=>r.product===p.n));
+  const unk=[...new Set(rs.map(r=>r.product))].filter(n=>n!==TK.n&&!names.has(n)).map(n=>({n,s:n.split(' ')[0],k:rs.some(r=>r.product===n&&r.amount>0)?'amt':'tap',active:false}));
+  return [...base,...unk,TK];
+}
+
+/* ---------- Start ---------- */
+async function online(){
+  if(!navigator.onLine)return false;
+  try{const c=new AbortController();setTimeout(()=>c.abort(),4000);await fetch(SUPABASE_URL+'/auth/v1/health',{mode:'no-cors',cache:'no-store',signal:c.signal});return true;}catch(e){return false;}
+}
+async function init(){
+  let u=null;
+  try{const {data:{session}}=await sb.auth.getSession();u=session&&session.user.id;}catch(e){}
+  if(!u){const l=ls('last_uid');if(l&&ls('snap_'+l)&&!(await online()))u=l;else return loginView();}
+  if(!unlocked&&hasPin(u))return lockView(u);
+  if(navigator.onLine){try{const {data:a}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();if(a&&a.nextLevel==='aal2'&&a.currentLevel!=='aal2')return mfaView();}catch(e){}}
+  killPad();
+  let prof=null,err=null;
+  try{const r=await sb.from('profiles').select('*').eq('id',u).single();prof=r.data;err=r.error;}catch(e){err={message:'fetch'};}
+  if(!prof&&ls('snap_'+u)&&(!navigator.onLine||(err&&/fetch|network|failed/i.test(err.message||'')))){prof=JSON.parse(ls('snap_'+u)).me;offline=true;}
+  if(!prof){if(!err||!/fetch|network|failed/i.test(err.message||''))alert('This account is not active or was removed. Please contact your Area Supervisor.');await sb.auth.signOut();return;}
+  me=prof;isM=me.role==='manager';isS=me.role==='supervisor';tkf=isS?'pending':'all';
+  if(isS&&(tab==='entry'))tab='dash';
+  lset('last_uid',u);lset('snap_'+u,JSON.stringify({me}));lastAct=Date.now();
+  await load();mainView();draw();sync();
+  if(!subbed){subbed=true;
+    sb.channel('s').on('postgres_changes',{event:'*',schema:'public',table:'sales'},()=>load().then(draw))
+      .on('postgres_changes',{event:'*',schema:'public',table:'products'},()=>load().then(draw))
+      .on('postgres_changes',{event:'*',schema:'public',table:'takeouts'},()=>load().then(draw)).subscribe();}
+}
+function toPassword(){lset('last_uid',null);sb.auth.signOut();}
+async function logout(){
+  if(qGet().length&&navigator.onLine)await sync();
+  const n=qGet().length;
+  if(n&&!confirm(n+' entries are not synced yet. They stay on this phone until you log in again with internet. Log out anyway?'))return;
+  const id=me.id;lset('snap_'+id,null);lset('last_uid',null);
+  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k.startsWith('rows_'+id+'_')||k==='people_'+id||k==='prods_'+id||k==='tks_'+id)localStorage.removeItem(k);}}catch(e){}
+  sb.auth.signOut();
+}
+
+/* ---------- Login / Sign up ---------- */
+const eyeI=svg('<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+function eye(id){const i=$('#'+id);i.type=i.type==='password'?'text':'password';}
+function caps(e){$('#cl').textContent=e.getModifierState&&e.getModifierState('CapsLock')?'⚠ Caps Lock is on':'';}
+function strength(){
+  const p=$('#pw').value;let s=0;if(p.length>=8)s++;if(/[a-z]/i.test(p)&&/\d/.test(p))s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)s++;
+  const b=$('#sb');b.style.width=(s*25)+'%';b.style.background=['#d33','#e67e22','#e1b12c','#2e9e5b','#0f6b52'][s];
+}
+function swap(m){window._pre={em:$('#em').value,pw:$('#pw').value};authMode=m;loginView();}
+function rlChange(){const s=$('#rl').value==='supervisor';$('#sc').style.display=s?'':'none';$('#ar').style.display=s?'':'none';$('#br').style.display=s?'none':'';}
+function loginView(){
+  killPad();
+  const known=!!ls('known'),mode=authMode||(known?'login':'signup'),p=window._pre||{};window._pre=null;
+  const su=mode==='signup';
+  $('#app').innerHTML=`<div class="main auth"><div class="lg">${svg('<path d="M3 9l9-6 9 6v2H3zM5 11v7M9.5 11v7M14.5 11v7M19 11v7M3 21h18"/>')}</div><h1>salestracker</h1><small>${su?'Create an account':'Log in with your Employee Number'}</small><br>
+  ${su?`<div class="r"><input id="fn" placeholder="First Name"><input id="mi" maxlength="1" placeholder="M.I." style="max-width:80px"></div><input id="ln" placeholder="Last Name">
+  <select id="rl" onchange="rlChange()"><option value="manager" ${ROLE==='manager'?'selected':''}>Manager (one per branch)</option><option value="associate" ${ROLE==='associate'?'selected':''}>Branch Assistant</option><option value="supervisor" ${ROLE==='supervisor'?'selected':''}>Area Supervisor (only one)</option></select>
+  <div class="r"><select id="gn"><option value="">Gender</option><option value="M">Male</option><option value="F">Female</option></select>
+  <input id="br" maxlength="3" placeholder="Branch (3 letters)" style="text-transform:uppercase"></div>
+  <input id="sc" placeholder="Supervisor setup code" style="display:none"><input id="ar" maxlength="3" placeholder="Area code (3 letters, e.g. HMA)" style="display:none;text-transform:uppercase">`:''}
+  <input id="em" placeholder="Employee Number" autocomplete="username" value="${esc(p.em??ls('last_id')??'')}">
+  <div class="pw"><input id="pw" type="password" placeholder="Password" autocomplete="${su?'new-password':'current-password'}" onkeyup="caps(event)" ${su?'oninput="strength()"':''} value="${esc(p.pw||'')}"><button type="button" class="eye" onclick="eye('pw')">${eyeI}</button></div>
+  <small id="cl" style="color:#b45309;text-align:left;margin:-6px 0 8px"></small>
+  ${su?`<div class="bar"><i id="sb"></i></div><div class="pw"><input id="pw2" type="password" placeholder="Confirm Password"><button type="button" class="eye" onclick="eye('pw2')">${eyeI}</button></div><small style="text-align:left;margin:-4px 0 10px">At least 8 characters, with letters and numbers.</small>`:''}
+  <button class="gbtn" id="go" onclick="${su?'signup()':'login()'}">${su?'Sign up':'Log in'}</button>
+  ${su?`<a class="lnk" onclick="swap('login')">I already have an account</a>`:known?`<a class="lnk dim" onclick="swap('signup')">Use a different account</a>`:`<a class="lnk" onclick="swap('signup')">No account yet? Sign up</a>`}
+  <a class="lnk dim" onclick="chpwView()">Change password?</a></div>`;
+  if(su)rlChange();
+}
+const busy=(on,t)=>{const b=$('#go');if(b){b.disabled=on;b.textContent=on?'Please wait…':t;}};
+const friendly=m=>/invalid login/i.test(m)?'Wrong Employee Number or password.':/already registered/i.test(m)?'This Employee Number already has an account.':/database error/i.test(m)?'Could not create the account. Check that your branch is registered by your Area Supervisor. For supervisors: the setup code must be correct and the Area code must be unused.':/network|fetch/i.test(m)?'No internet connection. Try again.':m;
+
+function chpwView(){
+  killPad();
+  $('#app').innerHTML=`<div class="main auth">
+  <div class="lg">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>')}</div>
+  <h1>Change Password</h1>
+  <small>Enter your Employee Number and current password to verify, then set a new one.</small><br>
+  <input id="cpem" placeholder="Employee Number" autocomplete="username" value="${esc(ls('last_id')||'')}">
+  <div class="pw"><input id="cpold" type="password" placeholder="Current password" autocomplete="current-password"><button type="button" class="eye" onclick="eye('cpold')">${eyeI}</button></div>
+  <div class="pw"><input id="cpnew" type="password" placeholder="New password (min. 8)" autocomplete="new-password" oninput="cpStrength()"><button type="button" class="eye" onclick="eye('cpnew')">${eyeI}</button></div>
+  <div class="bar"><i id="cpsb"></i></div>
+  <div class="pw"><input id="cpnew2" type="password" placeholder="Confirm new password"><button type="button" class="eye" onclick="eye('cpnew2')">${eyeI}</button></div>
+  <small style="text-align:left;margin:-4px 0 10px;color:var(--mu)">At least 8 characters, with letters and numbers.</small>
+  <button class="gbtn" id="cpgo" onclick="doChpw()">Change Password</button>
+  <a class="lnk" onclick="authMode=null;loginView()">Back to Login</a></div>`;
+}
+function cpStrength(){
+  const p=$('#cpnew').value;let s=0;if(p.length>=8)s++;if(/[a-z]/i.test(p)&&/\d/.test(p))s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/[^A-Za-z0-9]/.test(p)||p.length>=12)s++;
+  const b=$('#cpsb');if(b){b.style.width=(s*25)+'%';b.style.background=['#d33','#e67e22','#e1b12c','#2e9e5b','#0f6b52'][s];}
+}
+async function doChpw(){
+  const id=$('#cpem').value.trim(),oldpw=$('#cpold').value,npw=$('#cpnew').value,npw2=$('#cpnew2').value;
+  if(!id||!oldpw||!npw||!npw2)return alert('Fill in all fields.');
+  if(npw.length<8||!/[a-z]/i.test(npw)||!/\d/.test(npw))return alert('New password: at least 8 characters, with letters and numbers.');
+  if(npw!==npw2)return alert('New passwords do not match.');
+  if(oldpw===npw)return alert('New password must be different from the current one.');
+  const b=$('#cpgo');b.disabled=true;b.textContent='Verifying…';
+  // Verify old password first
+  const {error:e1}=await sb.auth.signInWithPassword({email:toEmail(id),password:oldpw});
+  if(e1){b.disabled=false;b.textContent='Change Password';return alert('Current password is wrong. Try again.');}
+  b.textContent='Saving…';
+  const {error:e2}=await sb.auth.updateUser({password:npw});
+  b.disabled=false;b.textContent='Change Password';
+  if(e2)return alert(e2.message);
+  alert('✅ Password changed successfully! Please log in with your new password.');
+  authMode=null;loginView();
+}
+
+async function login(){
+  const id=$('#em').value.trim(),lk=+ls('lock_until')||0;
+  if(!id||!$('#pw').value)return alert('Enter your Employee Number and password.');
+  if(Date.now()<lk)return alert('Too many wrong attempts. Wait '+Math.ceil((lk-Date.now())/1000)+' seconds.');
+  busy(true);
+  const {error}=await sb.auth.signInWithPassword({email:toEmail(id),password:$('#pw').value});
+  if(error){busy(false,'Log in');if(++fails>=5){fails=0;lset('lock_until',Date.now()+30000);alert('5 wrong attempts. Use "Change password?" below to reset it now.');chpwView();return;}return alert(friendly(error.message));}
+  fails=0;lset('known','1');lset('last_id',id);authMode=null;unlocked=true;init();
+}
+async function signup(){
+  const cap=s=>s.trim().toLowerCase().replace(/(^|\s|-)\S/g,c=>c.toUpperCase());
+  const fn=cap($('#fn').value),mi=$('#mi').value.trim().toUpperCase(),ln=cap($('#ln').value),gender=$('#gn').value,role=$('#rl').value,sup=role==='supervisor';
+  const branch=sup?'ALL':$('#br').value.trim().toUpperCase(),code=sup?$('#sc').value.trim():'',area=sup?$('#ar').value.trim().toUpperCase():'';
+  const emp=$('#em').value.trim().toUpperCase(),pw=$('#pw').value;
+  if(!fn||!ln)return alert('Enter your first and last name.');
+  if(!gender)return alert('Select your gender.');
+  if(!sup&&(!/^[A-Z]{3}$/.test(branch)||branch==='ALL'))return alert('Branch code must be exactly 3 letters.');
+  if(sup&&!code)return alert('Enter the supervisor setup code.');
+  if(sup&&!/^[A-Z]{3}$/.test(area))return alert('Area code must be exactly 3 letters (example: HMA).');
+  if(!/^[A-Z0-9-]{3,20}$/.test(emp))return alert('Employee Number: 3 to 20 letters or numbers.');
+  if(pw.length<8||!/[a-z]/i.test(pw)||!/\d/.test(pw))return alert('Password: at least 8 characters, with letters and numbers.');
+  if(pw!==$('#pw2').value)return alert('The two passwords do not match.');
+  if(await pwned(pw))return alert('This password appears in known data breaches. Please choose a different one.');
+  const name=fn+(mi?' '+mi+'.':'')+' '+ln;
+  if(!sup){const r=await sb.rpc('branch_exists',{b:branch});if(!r.error&&!r.data)return alert('Branch '+branch+' is not registered yet. Ask your Area Supervisor to add it first.');}
+  busy(true);
+  const {data,error}=await sb.auth.signUp({email:toEmail(emp),password:pw,options:{data:{name,branch,role,emp_no:emp,gender,sup_code:code,area}}});
+  if(error){busy(false,'Sign up');return alert(friendly(error.message));}
+  lset('known','1');lset('last_id',emp);authMode='login';
+  if(data.session){
+    const {data:p}=await sb.from('profiles').select('role').eq('id',data.user.id).single();
+    if(role==='manager'&&p&&p.role!=='manager')alert('Branch '+branch+' already has a manager. You were added as a Branch Assistant.');
+    unlocked=true;return init();
+  }
+  window._pre={em:emp,pw};alert('Done! Your Employee Number and password are filled in. Tap Log in.');loginView();
+}
+
+/* ---------- Two-step verification (TOTP) + breached-password check ---------- */
+async function pwned(pw){
+  try{
+    if(!(window.crypto&&crypto.subtle))return false;
+    const h=[...new Uint8Array(await crypto.subtle.digest('SHA-1',new TextEncoder().encode(pw)))].map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const r=await fetch('https://api.pwnedpasswords.com/range/'+h.slice(0,5),{headers:{'Add-Padding':'true'}});
+    if(!r.ok)return false;
+    return (await r.text()).split('\n').some(l=>{const [s,c]=l.trim().split(':');return s===h.slice(5)&&+c>0;});
+  }catch(e){return false;}
+}
+function mfaView(){
+  killPad();
+  $('#app').innerHTML=`<div class="main auth" style="padding-top:80px"><div class="lg">${svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')}</div><h1>Two-step verification</h1><small>Enter the 6-digit code from your authenticator app</small><br>
+  <input id="mc" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="one-time-code" style="text-align:center;font-size:22px;letter-spacing:6px">
+  <button class="gbtn" id="go" onclick="mfaGo()">Verify</button><a class="lnk dim" onclick="toPassword()">Use a different account</a></div>`;
+}
+async function mfaGo(){
+  const code=$('#mc').value.trim();if(!/^\d{6}$/.test(code))return alert('Enter the 6-digit code.');
+  busy(true);
+  try{
+    const {data:f,error:e1}=await sb.auth.mfa.listFactors();if(e1)throw e1;
+    const fac=(f.totp||[])[0];if(!fac)throw new Error('No authenticator found for this account.');
+    const {data:c,error:e2}=await sb.auth.mfa.challenge({factorId:fac.id});if(e2)throw e2;
+    const {error:e3}=await sb.auth.mfa.verify({factorId:fac.id,challengeId:c.id,code});if(e3)throw e3;
+    unlocked=true;init();
+  }catch(e){busy(false,'Verify');alert(/invalid|incorrect|expired/i.test(e.message)?'Wrong code. Try again.':e.message);}
+}
+async function mfaCard(){
+  const el=$('#mfac');if(!el)return;
+  if(!navigator.onLine){el.innerHTML='<small>Internet is required.</small>';return;}
+  try{
+    const {data,error}=await sb.auth.mfa.listFactors();if(error)throw error;
+    const on=(data.totp||[]).length>0;
+    el.innerHTML=`<div class="lr"><div><b>Authenticator app</b><small>${on?'On':'Off'}${isM&&!on?' · recommended for managers':''}</small></div><button onclick="${on?'mfaOff()':'mfaOn()'}">${on?'Turn off':'Turn on'}</button></div><div id="mfae"></div>
+    <small>Works with Google Authenticator, Microsoft Authenticator or any TOTP app. You will enter a code each time you log in on a new session.</small>`;
+  }catch(e){el.innerHTML='<small>Could not load. Try again later.</small>';}
+}
+async function mfaOn(){
+  try{
+    const {data:l}=await sb.auth.mfa.listFactors();
+    for(const f of (l&&l.all||[]).filter(f=>f.status==='unverified'))await sb.auth.mfa.unenroll({factorId:f.id});
+    const {data,error}=await sb.auth.mfa.enroll({factorType:'totp',friendlyName:'salestracker '+Date.now()});
+    if(error)throw error;
+    window._mf=data.id;
+    $('#mfae').innerHTML=`<div style="text-align:center;margin:8px 0"><div id="qrb"></div><small>Scan this QR code with your authenticator app, or type this key:</small><b style="word-break:break-all;font-size:13px">${esc(data.totp.secret)}</b></div><input id="mfc" inputmode="numeric" maxlength="6" placeholder="6-digit code"><button class="gbtn" onclick="mfaVerify()">Confirm</button>`;
+    const im=new Image();im.width=im.height=180;im.src=data.totp.qr_code;$('#qrb').appendChild(im);
+  }catch(e){alert(/disabled|not enabled/i.test(e.message||'')?'Two-step verification is turned off for this project. Enable it in Supabase: Authentication → Sign In / Providers → Multi-Factor.':e.message);}
+}
+async function mfaVerify(){
+  const code=$('#mfc').value.trim();if(!/^\d{6}$/.test(code))return alert('Enter the 6-digit code.');
+  const id=window._mf;
+  const {data:c,error:e1}=await sb.auth.mfa.challenge({factorId:id});if(e1)return alert(e1.message);
+  const {error:e2}=await sb.auth.mfa.verify({factorId:id,challengeId:c.id,code});
+  if(e2)return alert('Wrong code. Try again.');
+  alert('Two-step verification is now on.');mfaCard();
+}
+async function mfaOff(){
+  if(!confirm('Turn off two-step verification?'))return;
+  const {data}=await sb.auth.mfa.listFactors();
+  for(const f of (data&&data.totp||[])){const {error}=await sb.auth.mfa.unenroll({factorId:f.id});if(error)return alert(error.message);}
+  mfaCard();
+}
+
+/* ---------- Passcode lock + auto-lock ---------- */
+async function hashPin(p,s){if(!(window.crypto&&crypto.subtle))return 'x'+s+p;return b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s+p)));}
+function pad(title,sub,cb,o={}){
+  let v='',msg='';
+  const el=document.createElement('div');el.className='pad';document.body.appendChild(el);
+  const draw=()=>{el.innerHTML=`<div class="av lg" style="margin-bottom:10px">${svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}</div><h2>${title}</h2><small>${msg||sub}</small>
+  <div class="dots">${[0,1,2,3,4,5].map(i=>`<i class="${i<v.length?'f':''}"></i>`).join('')}</div>
+  <div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<span></span><button data-k="0">0</button><button data-k="del">⌫</button></div>
+  ${o.alt?`<a class="lnk" data-k="alt">${o.alt[0]}</a>`:''}${o.cancel?`<a class="lnk dim" data-k="x">Cancel</a>`:''}`;};
+  el.onclick=async e=>{
+    const t=e.target.closest('[data-k]');if(!t)return;const k=t.dataset.k;
+    if(k==='x')return el.remove();
+    if(k==='alt'){el.remove();return o.alt[1]();}
+    if(k==='del')v=v.slice(0,-1);else if(v.length<6)v+=k;
+    if(v.length===6){const err=await cb(v);if(!err){el.remove();return;}v='';msg=err;}
+    draw();
+  };
+  draw();
+}
+function lockView(uid){
+  killPad();$('#app').innerHTML='';
+  pad('Enter passcode','Unlock salestracker',async pin=>{
+    const [s,h]=ls('pin_'+uid).split(':');
+    if(await hashPin(pin,s)===h){tries=0;unlocked=true;setTimeout(init,0);return;}
+    if(++tries>=5){tries=0;alert('Too many wrong attempts. Log in again with your password.');toPassword();return;}
+    return 'Wrong passcode ('+(5-tries)+' left)';
+  },{alt:['Use password instead',()=>toPassword()]});
+}
+function pinSet(){
+  pad('Create a passcode','6 digits',p1=>{setTimeout(()=>pad('Re-enter passcode','To confirm',async p2=>{
+    if(p2!==p1)return 'Passcodes do not match. Try again.';
+    const s=b64(crypto.getRandomValues(new Uint8Array(8)));lset('pin_'+me.id,s+':'+await hashPin(p2,s));$('#lockc').innerHTML=lockHtml();
+  },{cancel:1}),0);},{cancel:1});
+}
+function pinOff(){if(confirm('Turn off the passcode?')){lset('pin_'+me.id,null);$('#lockc').innerHTML=lockHtml();}}
+function lockHtml(){const p=hasPin(me.id),a=ls('autolock')??'300000';
+  return `<div class="lr"><div><b>6-digit passcode</b><small>${p?'On':'Off'}</small></div><button onclick="pinSet()">${p?'Change':'Set'}</button>${p?'<button onclick="pinOff()">Turn off</button>':''}</div>
+  ${p?`<small style="margin-top:6px">Auto-lock after</small><select onchange="lset('autolock',this.value)">${[['60000','1 minute'],['300000','5 minutes'],['900000','15 minutes'],['0','Never']].map(o=>`<option value="${o[0]}" ${a===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`:''}
+  <small>Locks the app on this phone. Your password is still the real login.</small>`;}
+function chkLock(){
+  if(!me||!unlocked||!hasPin(me.id))return;
+  const L=+(ls('autolock')??'300000');
+  if(L&&Date.now()-lastAct>L){unlocked=false;init();}
+}
+async function chpw(){
+  if(!navigator.onLine)return alert('Internet is required to change your password.');
+  const a=$('#np').value,b=$('#np2').value;
+  if(a.length<8||!/[a-z]/i.test(a)||!/\d/.test(a))return alert('At least 8 characters, with letters and numbers.');
+  if(a!==b)return alert('The two passwords do not match.');
+  if(await pwned(a))return alert('This password appears in known data breaches. Please choose a different one.');
+  const {error}=await sb.auth.updateUser({password:a});
+  if(error)return alert(error.message);
+  $('#np').value=$('#np2').value='';alert('Password changed.');
+}
+
+/* ---------- Data: products, sales, takeouts, offline queue ---------- */
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c=='x'?r:r&3|8).toString(16)});
+const qGet=()=>{try{return JSON.parse(ls('q_'+me.id)||'[]')}catch(e){return[]}};
+const qSave=a=>lset('q_'+me.id,JSON.stringify(a));
+const COLS='id,cid,associate_id,sale_date,product,pcs,amount';
+const TCOLS='id,ref,branch,associate_id,full_name,mobile,principal,pcs,item,pawnshop,status,req_date,decided_at,customer_class,maturity,reason,pps_appraisal,oa_amount,oa_pct,takeout_by,manager_name,sup_name';
+const staff=()=>people.filter(p=>p.role!=='supervisor');
+let LB=false;const lbl=id=>(LB&&pf(id)?pf(id).branch+' · ':'')+nm(id);
+async function pages(q){let all=[];for(let f=0;;f+=1000){const {data,error}=await q(f,f+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;}return all;}
+function mergeRows(s,m){
+  const q=qGet(),dels=new Set(q.filter(o=>o.t==='del').flatMap(o=>[o.id,o.cid].filter(Boolean)));
+  const ins=q.filter(o=>o.t==='ins'&&o.row.sale_date.startsWith(m)).map(o=>({...o.row,id:'q_'+o.row.cid,pending:true}));
+  return ins.concat(s.filter(r=>!dels.has(r.id)&&!(r.cid&&dels.has(r.cid)))).sort((a,b)=>b.sale_date.localeCompare(a.sale_date));
+}
+function mergeTks(s){
+  const q=qGet(),dels=new Set(q.filter(o=>o.t==='tkd').map(o=>o.id)),st={};
+  q.filter(o=>o.t==='tks').forEach(o=>{st[o.id]=o.status;});
+  const ins=q.filter(o=>o.t==='tk').map(o=>({...o.row,pending_sync:true}));
+  return ins.concat(s.filter(x=>!dels.has(x.id))).map(x=>st[x.id]?{...x,status:st[x.id]}:x);
+}
+function prune(){
+  const p='rows_'+me.id+'_',ks=[];
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p))ks.push(k);}}catch(e){}
+  ks.sort().slice(0,-3).forEach(k=>lset(k,null));
+}
+async function fetchRows(m){
+  const k='rows_'+me.id+'_'+m,[y,mo]=m.split('-').map(Number);
+  const nx=mo==12?`${y+1}-01`:`${y}-${String(mo+1).padStart(2,'0')}`;
+  try{
+    const data=await pages((a,b)=>sb.from('sales').select(COLS).gte('sale_date',m+'-01').lt('sale_date',nx+'-01').order('sale_date',{ascending:false}).order('id',{ascending:false}).range(a,b));
+    lset(k,JSON.stringify(data));prune();offline=false;return data;
+  }catch(e){offline=true;try{return JSON.parse(ls(k)||'[]')}catch(x){return[]}}
+}
+const getRows=async m=>mergeRows(await fetchRows(m),m);
+async function fetchTks(){
+  const k='tks_'+me.id;
+  try{const data=await pages((a,b)=>sb.from('takeouts').select(TCOLS).order('created_at',{ascending:false}).order('id').range(a,b));lset(k,JSON.stringify(data));tksSrv=data;}
+  catch(e){try{tksSrv=JSON.parse(ls(k)||'[]')}catch(x){tksSrv=[]}}
+  tks=mergeTks(tksSrv);
+}
+async function fetchProds(seeded){
+  const k='prods_'+me.id;
+  try{
+    const {data,error}=await sb.from('products').select('*').order('sort').order('id');if(error)throw error;
+    const seen=new Set();
+    prods=data.filter(r=>!seen.has(r.name)&&seen.add(r.name)).map(r=>({id:r.id,n:r.name,s:r.short,k:r.kind,active:r.active,sort:r.sort}));lset(k,JSON.stringify(prods));
+  }catch(e){try{prods=JSON.parse(ls(k)||'[]')}catch(x){prods=[]}}
+  if(!prods.length){
+    if(isM&&!seeded&&navigator.onLine){const r=await sb.rpc('seed_my_branch');if(!r.error)return fetchProds(true);}
+    prods=DEFAULTS.map((d,i)=>({id:-i-1,n:d[0],s:d[1],k:d[2],active:true,sort:i}));
+  }
+}
+async function fetchArea(){
+  const k='area_'+me.id;
+  try{
+    if(isS){const {data,error}=await sb.from('branches').select('code,area').order('code');if(error)throw error;brs=data;ainfo={area:me.area,sup_name:me.name,sup_messenger:me.messenger};}
+    else{const {data,error}=await sb.rpc('my_area_info');if(error)throw error;ainfo=(Array.isArray(data)?data[0]:data)||{};if(isM)ainfo.mgr=me.name;else{try{const m=await sb.rpc('my_branch_manager');ainfo.mgr=m.data||'';}catch(x){}}}
+    lset(k,JSON.stringify({brs,ainfo}));
+  }catch(e){try{const c=JSON.parse(ls(k)||'{}');brs=c.brs||[];ainfo=c.ainfo||null;}catch(x){}}
+}
+async function load(){
+  const k='people_'+me.id;
+  try{people=await pages((a,b)=>sb.from('profiles').select('*').order('branch').order('name').range(a,b));lset(k,JSON.stringify(people));}
+  catch(e){try{people=JSON.parse(ls(k)||'[]')}catch(x){people=[]}}
+  if(!people.length)people=[me];
+  await fetchProds();
+  srv=await fetchRows(month);rows=mergeRows(srv,month);
+  await fetchTks();await fetchArea();
+}
+function enqueue(op){const q=qGet();q.push({...op,k:uid()});qSave(q);rows=mergeRows(srv,month);tks=mergeTks(tksSrv);draw();sync();}
+function removeQueued(cid){qSave(qGet().filter(o=>!(o.t==='ins'&&o.row.cid===cid)));rows=mergeRows(srv,month);draw();}
+async function sync(force){
+  if(syncing||!me)return;syncing=true;let done=0;
+  try{
+    let q;
+    while((q=qGet()).length){
+      const op=q[0];let err=null;
+      try{
+        let r;
+        if(op.t==='ins')r=await sb.from('sales').upsert(op.row,{onConflict:'cid',ignoreDuplicates:true});
+        else if(op.t==='del')r=op.cid?await sb.from('sales').delete().eq('cid',op.cid):await sb.from('sales').delete().eq('id',op.id);
+        else if(op.t==='tk')r=await sb.from('takeouts').upsert(op.row,{onConflict:'id',ignoreDuplicates:true});
+        else if(op.t==='tks')r=await sb.from('takeouts').update({status:op.status}).eq('id',op.id);
+        else if(op.t==='tkd')r=await sb.from('takeouts').delete().eq('id',op.id);
+        err=r&&r.error;
+      }catch(e){err={message:'network fetch'};}
+      if(err&&/fetch|network|failed|timeout|jwt|token/i.test(err.message||'')){offline=true;break;}
+      if(err)alert('The server rejected an update: '+err.message);
+      qSave(qGet().filter(o=>o.k!==op.k));done++;offline=false;
+    }
+  }finally{syncing=false;}
+  if(done||force){await load();draw();}else draw();
+}
+function oflHtml(){
+  const q=qGet().length;
+  if(offline||!navigator.onLine)return `<div class="banner" style="background:#e8ebea;color:#12201a">⚠ Offline mode${q?' · '+q+' update(s) pending, they will sync when you are back online':' · showing last saved data'}</div>`;
+  return q?`<div class="banner">↻ Syncing… ${q} update(s) <button style="width:auto;padding:4px 12px;margin-left:8px" onclick="sync(true)">Sync now</button></div>`:'';
+}
+const tgt=()=>isM?$('#who').value:me.id;
+function delRow(r){if(String(r.id).startsWith('q_'))removeQueued(r.cid);else enqueue({t:'del',id:r.id,cid:r.cid});}
+function tap(i){const p=actTaps()[i];if(p)enqueue({t:'ins',row:{cid:uid(),associate_id:tgt(),sale_date:today(),product:p.n,pcs:1,amount:0}});}
+function untap(i){const p=actTaps()[i],r=p&&rows.find(r=>r.product===p.n&&r.sale_date===today()&&r.associate_id===tgt());if(r)delRow(r);}
+function add(){
+  const p=actAmts()[$('#pr').value],amt=+$('#am').value;
+  if(!p)return alert('Choose a product.');
+  if(!(amt>0))return alert('Enter the amount.');
+  enqueue({t:'ins',row:{cid:uid(),associate_id:tgt(),sale_date:$('#dt').value||today(),product:p.n,pcs:+$('#pc').value||1,amount:amt}});
+  $('#am').value='';$('#pc').value=1;
+}
+function del(sid){const r=rows.find(x=>String(x.id)===String(sid));if(!r||!confirm('Delete this entry?'))return;delRow(r);}
+
+/* ---------- Manager: auxiliary products ---------- */
+async function prodAdd(){
+  if(!navigator.onLine)return alert('Internet is required to add a product.');
+  const n=$('#pn').value.trim(),s=($('#ps').value.trim()||n.split(' ')[0]).slice(0,14),k=$('#pk').value;
+  if(n.length<2)return alert('Enter the product name.');
+  const all=[...prods,TK];
+  if(all.some(p=>p.n.toLowerCase()===n.toLowerCase()))return alert('That product already exists.');
+  if(all.some(p=>p.s.toLowerCase()===s.toLowerCase()))return alert('That short label is already used. Enter a different one.');
+  const {error}=await sb.from('products').insert({branch:me.branch,name:n,short:s,kind:k,sort:Math.max(0,...prods.map(p=>p.sort||0))+1});
+  if(error)return alert(error.message);
+  $('#pn').value=$('#ps').value='';await load();draw();
+}
+async function prodSet(id,active){
+  if(!navigator.onLine)return alert('Internet is required.');
+  if(!active&&!confirm('Remove this product from entry screens? Past sales stay in the reports.'))return;
+  const {error}=await sb.from('products').update({active}).eq('id',id);
+  if(error)return alert(error.message);
+  await load();draw();
+}
+function prodHtml(){
+  const row=(p,act)=>`<div class="lr"><div><b>${esc(p.n)}</b><small>${p.k==='tap'?'Tap · PCs only':'Manual · PCs + Amount'} · ${esc(p.s)}</small></div>${p.id>0?`<button onclick="prodSet(${p.id},${act})">${act?'Remove':'Restore'}</button>`:''}</div>`;
+  const off=prods.filter(p=>!p.active);
+  return prods.filter(p=>p.active).map(p=>row(p,true)).join('')+`<div class="lr"><div><b>TakeOut Pawn</b><small>Built-in · always available</small></div></div>`+(off.length?`<small style="margin-top:6px">Removed</small>`+off.map(p=>row(p,false)).join(''):'');
+}
+
+/* ---------- TakeOut: request -> Area Supervisor approval (in the app) ---------- */
+const supM=()=>(ainfo&&ainfo.sup_messenger)||ls('sup_user')||'';
+const supLink=u=>/^https?:/i.test(u)?u:'https://m.me/'+u.replace(/^@/,'');
+function dl(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();}
+function toCsv(a){return '\ufeff'+a.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');}
+function tkMsg(x){
+  const money=n=>n==null||n===''?'-':peso(n),fdl=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const oa=(x.oa_amount!=null?peso(x.oa_amount):'-')+' / '+(x.oa_pct!=null?x.oa_pct+'%':'-');
+  return `TAKEOUT PAWN – REQUEST FOR APPROVAL\nRef: ${x.ref}\n\nBranch: ${x.branch}\nBranch Manager Name: ${x.manager_name||'-'}\nArea Supervisor Name: ${x.sup_name||'-'}\n\nCustomer Classification: ${x.customer_class||'-'}\nName of Customer: ${x.full_name}\nDate of Maturity: ${x.maturity?fdl(x.maturity):'-'}\nNo. of Pawntickets: ${x.pcs}\n\nDescription of Item(s):\n${x.item}\n\nReason: ${x.reason||'-'}\nCompetitor Principal: ${money(x.principal)}\n\nPPS Appraisal: ${money(x.pps_appraisal)}\nOA Amount/OA Percentage: ${oa}\n\nTakeout By: ${x.takeout_by||'Branch Associate'} (${nm(x.associate_id)})`;
+}
+async function tkNotify(id){
+  const x=tks.find(t=>t.id===id);if(!x)return;const text=tkMsg(x);
+  try{if(navigator.share){await navigator.share({text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(text);}catch(e){}
+  alert('Message copied. Paste it in your Area Supervisor’s Messenger chat.');
+  const u=supM();if(u)window.open(supLink(u),'_blank');
+}
+function tkAdd(){
+  const v=i=>$('#'+i).value.trim(),n=i=>{const s=v(i);return s===''?null:+s;};
+  const full_name=v('tkn'),customer_class=v('tkc'),maturity=v('tkd'),pcs=Math.max(1,Math.floor(+v('tkp'))||1),item=v('tki'),reason=v('tkr');
+  const principal=n('tka'),pps=n('tkv'),oaa=n('tko'),oap=n('tkq');
+  if(!full_name||!customer_class||!maturity||!item||!reason)return alert('Please fill in the customer name, classification, date of maturity, item description and reason.');
+  if(!(principal>0))return alert('Enter the Competitor Principal.');
+  if(pps==null)return alert('Enter the PPS Appraisal.');
+  if(oaa==null&&oap==null)return alert('Enter the OA Amount or the OA Percentage.');
+  const who=isM?$('#twho').value:me.id,p=pf(who)||me;
+  const row={id:uid(),ref:'TKO-'+Math.random().toString(36).slice(2,6).toUpperCase(),branch:p.branch,associate_id:who,full_name,mobile:null,principal,pcs,item,pawnshop:null,status:'pending',req_date:today(),
+    customer_class,maturity,reason,pps_appraisal:pps,oa_amount:oaa,oa_pct:oap,takeout_by:$('#tkby').value,manager_name:(ainfo&&ainfo.mgr)||null,sup_name:(ainfo&&ainfo.sup_name)||null};
+  ['tkn','tkc','tkd','tki','tkr','tka','tkv','tko','tkq'].forEach(i=>{$('#'+i).value='';});$('#tkp').value=1;
+  enqueue({t:'tk',row});
+}
+function tkDecide(id,status){
+  if(!confirm({approved:'Approve',rejected:'Reject',pending:'Reopen'}[status]+' this TakeOut request?'))return;
+  enqueue({t:'tks',id,status});
+}
+function tkDel(id){
+  const x=tks.find(t=>t.id===id);if(!x)return;
+  if(!confirm('Delete this TakeOut request?'+(x.status==='approved'?' Its sale will be removed too.':'')))return;
+  if(qGet().some(o=>o.t==='tk'&&o.row.id===id)){qSave(qGet().filter(o=>!((o.t==='tk'&&o.row.id===id)||(o.t==='tks'&&o.id===id))));tks=mergeTks(tksSrv);draw();}
+  else enqueue({t:'tkd',id});
+}
+function setTkf(f){tkf=f;draw();}
+function supSave(){lset('sup_name',$('#supn').value.trim());lset('sup_user',$('#supu').value.trim());alert('Saved.');}
+function tkExp(t){
+  const a=[['Branch','Date','Associate','Takeout By','Customer Classification','Name of Customer','Date of Maturity','No. of Pawntickets','Description of Item(s)','Reason','Competitor Principal','PPS Appraisal','OA Amount','OA Percentage','Branch Manager','Area Supervisor','Status','Ref'],
+    ...tks.map(x=>[x.branch,x.req_date,nm(x.associate_id),x.takeout_by||'',x.customer_class||'',x.full_name,x.maturity||'',x.pcs,x.item,x.reason||'',x.principal,x.pps_appraisal??'',x.oa_amount??'',x.oa_pct??'',x.manager_name||'',x.sup_name||'',x.status,x.ref])];
+  if(t==='xlsx'){const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'TakeOut');XLSX.writeFile(wb,'takeout_requests.xlsx');}
+  else dl('takeout_requests.csv',new Blob([toCsv(a)],{type:'text/csv'}));
+}
+
+/* ---------- Summary + monthly report ---------- */
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mlabel=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})};
+function matrix(rs,ids,list){
+  const T=list.filter(p=>p.k==='tap'),A=list.filter(p=>p.k!=='tap');
+  const head=['Associate',...T.map(p=>p.n),...A.flatMap(p=>[p.s+' PCs',p.s+' Amt']),'Total Amount'];
+  const body=ids.map(id=>{const mine=rs.filter(r=>r.associate_id===id);
+    const pc=p=>mine.filter(r=>r.product===p.n).reduce((a,r)=>a+r.pcs,0),am=p=>mine.filter(r=>r.product===p.n).reduce((a,r)=>a+Number(r.amount),0);
+    return [lbl(id),...T.map(pc),...A.flatMap(p=>[pc(p),am(p)]),mine.reduce((a,r)=>a+Number(r.amount),0)];});
+  if(body.length>1)body.push(['TOTAL',...head.slice(1).map((h,i)=>body.reduce((a,r)=>a+r[i+1],0))]);
+  return [head,...body];
+}
+function dayTable(rs,ids,p,field,m){
+  const [y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate();
+  const head=['Associate',...Array.from({length:n},(_,i)=>MON[mo-1]+' '+(i+1)),'Total'];
+  const body=ids.map(id=>{const d=Array(n).fill(0);
+    rs.filter(r=>r.associate_id===id&&r.product===p.n).forEach(r=>{d[+r.sale_date.slice(8,10)-1]+=field==='pcs'?r.pcs:Number(r.amount);});
+    return [lbl(id),...d.map(v=>v||''),d.reduce((a,b)=>a+b,0)];});
+  if(body.length>1)body.push(['TOTAL',...head.slice(1).map((h,i)=>body.reduce((a,r)=>a+(+r[i+1]||0),0))]);
+  return [head,...body];
+}
+function branchMatrix(rs,list){
+  const T=list.filter(p=>p.k==='tap'),A=list.filter(p=>p.k!=='tap');
+  const head=['Branch','Staff',...T.map(p=>p.n),...A.flatMap(p=>[p.s+' PCs',p.s+' Amt']),'Total Amount'];
+  const bs=[...new Set(staff().map(p=>p.branch))].sort();
+  const body=bs.map(b=>{const ids=staff().filter(p=>p.branch===b).map(p=>p.id),mine=rs.filter(r=>ids.includes(r.associate_id));
+    const pc=p=>mine.filter(r=>r.product===p.n).reduce((a,r)=>a+r.pcs,0),am=p=>mine.filter(r=>r.product===p.n).reduce((a,r)=>a+Number(r.amount),0);
+    return [b,ids.length,...T.map(pc),...A.flatMap(p=>[pc(p),am(p)]),mine.reduce((a,r)=>a+Number(r.amount),0)];});
+  if(body.length>1)body.push(['TOTAL',...head.slice(1).map((h,i)=>body.reduce((a,r)=>a+(+r[i+1]||0),0))]);
+  return [head,...body];
+}
+async function buildWb(m){
+  const rs=await getRows(m),ids=staff().map(p=>p.id),list=plist(rs),wb=XLSX.utils.book_new(),[y,mo]=m.split('-').map(Number),n=new Date(y,mo,0).getDate(),used=new Set();
+  LB=isS;
+  try{
+    const add=(name,aoa,wch)=>{let s=name.replace(/[\[\]:*?\/\\]/g,'').slice(0,31),i=2;while(used.has(s.toLowerCase()))s=s.slice(0,28)+' '+i++;used.add(s.toLowerCase());const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=wch;XLSX.utils.book_append_sheet(wb,ws,s);};
+    add('Summary',[[`Sales Summary · ${mlabel(m)} · ${isS?'Area '+me.area:'Branch '+me.branch+(ainfo&&ainfo.area?' · Area '+ainfo.area:'')}`],[],...matrix(rs,ids,list)],[{wch:30},...Array(30).fill({wch:13})]);
+    if(isS)add('By Branch',[[`By Branch · ${mlabel(m)}`],[],...branchMatrix(rs,list)],[{wch:12},...Array(30).fill({wch:13})]);
+    list.forEach(p=>{
+      const a=[[`${p.n} · ${mlabel(m)}`],[],['PCs'],...dayTable(rs,ids,p,'pcs',m)];
+      if(p.k!=='tap')a.push([],['Amount (₱)'],...dayTable(rs,ids,p,'amount',m));
+      add(p.n,a,[{wch:30},...Array(n+1).fill({wch:7})]);
+    });
+    add('Entries',[['Date','Associate','Product','PCs','Amount'],...rs.map(r=>[r.sale_date,lbl(r.associate_id),r.product,r.pcs,r.amount])],[{wch:12},{wch:30},{wch:26},{wch:6},{wch:12}]);
+  }finally{LB=false;}
+  return wb;
+}
+const fname=m=>`Sales_${me.branch}_${me.name.replace(/[^A-Za-z0-9]+/g,'_')}_${m}.xlsx`;
+const XMIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function exp(t){
+  if(t==='xlsx'){XLSX.writeFile(await buildWb(month),fname(month));return;}
+  const ent=[['Date','Associate','Product','PCs','Amount'],...rows.map(r=>[r.sale_date,nm(r.associate_id),r.product,r.pcs,r.amount])];
+  dl(`sales_${month}.csv`,new Blob([toCsv(ent)],{type:'text/csv'}));
+}
+async function sendReport(m){
+  const buf=XLSX.write(await buildWb(m),{type:'array',bookType:'xlsx'}),name=fname(m);
+  const file=new File([buf],name,{type:XMIME});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file],title:'Sales Report '+mlabel(m),text:`Monthly sales report ${mlabel(m)} – ${me.name} (${me.branch})`});lset('sent_'+me.id+'_'+m,'1');draw();}catch(e){}
+    return;
+  }
+  dl(name,new Blob([buf]));
+  alert('File downloaded. Attach it in your Supervisor’s Messenger or email.');
+  const u=supM();if(u)window.open(supLink(u),'_blank');
+}
+function remindHtml(){
+  const d=new Date(),dd=d.getDate(),last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();let m=null;
+  if(dd>=last-2)m=today().slice(0,7);
+  else if(dd<=7){const p=new Date(d.getFullYear(),d.getMonth()-1,1);m=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0');}
+  if(!m)return '';
+  if(ls('sent_'+me.id+'_'+m))return `<small style="margin-bottom:8px">✓ ${mlabel(m)} report was sent to your Supervisor.</small>`;
+  return `<div class="banner"><b>Monthly report is due</b><small style="color:#5a4510">Send the ${mlabel(m)} report to your Supervisor.</small><button class="gbtn" style="margin-top:8px" onclick="sendReport('${m}')">Send now</button></div>`;
+}
+
+/* ---------- Backup, restore, Google Drive ---------- */
+async function buildBackup(){
+  let all=null;
+  try{all=await pages((a,b)=>sb.from('sales').select(COLS).order('id').range(a,b));}catch(e){}
+  return {app:'salestracker',v:2,at:new Date().toISOString(),user:{id:me.id,name:me.name,branch:me.branch,emp_no:me.emp_no||null},
+    takeouts:tksSrv,queue:qGet(),settings:{sup_name:ls('sup_name'),sup_user:ls('sup_user'),autolock:ls('autolock')},
+    products:prods.map(p=>({name:p.n,short:p.s,kind:p.k,active:p.active})),sales:all,note:all?'':'Sales not included (no internet).'};
+}
+const bkName=()=>`salestracker-backup_${me.branch}_${today()}.json`;
+async function backupDl(){const b=await buildBackup();dl(bkName(),new Blob([JSON.stringify(b)],{type:'application/json'}));lset('bk_'+me.id,today());draw();}
+async function restore(inp){
+  const f=inp.files[0];inp.value='';if(!f)return;
+  try{
+    const b=JSON.parse(await f.text());
+    if(b.app!=='salestracker'||!b.user)throw new Error('bad');
+    if(b.user.id!==me.id)return alert('This backup belongs to another account ('+b.user.name+'). Log in with that account to restore it.');
+    const q=qGet(),ks=new Set(q.map(o=>o.k));let nq=0;
+    (b.queue||[]).forEach(o=>{if(!ks.has(o.k)){q.push(o);nq++;}});qSave(q);
+    const s=b.settings||{};['sup_name','sup_user','autolock'].forEach(k=>{if(s[k]!=null&&ls(k)==null)lset(k,s[k]);});
+    rows=mergeRows(srv,month);tks=mergeTks(tksSrv);draw();sync(true);
+    alert('Restored '+nq+' pending update(s) and your settings. Your sales and TakeOut records are already stored online.');
+  }catch(e){alert('That is not a valid salestracker backup file.');}
+}
+const gl=()=>new Promise((res,rej)=>{if(window.google&&google.accounts)return res();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('Cannot reach Google. Check your internet.'));document.head.appendChild(s);});
+let gTok=null,gExp=0;
+async function gToken(){
+  if(gTok&&Date.now()<gExp)return gTok;
+  const cid=ls('g_cid');if(!cid)throw new Error('Paste your Google Client ID in Settings first.');
+  await gl();
+  return new Promise((res,rej)=>google.accounts.oauth2.initTokenClient({client_id:cid,scope:'https://www.googleapis.com/auth/drive.file',
+    callback:r=>{if(r.error)return rej(new Error(r.error));gTok=r.access_token;gExp=Date.now()+(r.expires_in-60)*1000;res(gTok);},
+    error_callback:e=>rej(new Error(e.type||'Google sign-in was cancelled.'))}).requestAccessToken());
+}
+async function driveUpload(name,blob){
+  const tok=await gToken(),key='drv_'+me.id+'_'+name.replace(/[^A-Za-z]+/g,'_').slice(0,20),id=ls(key);
+  const form=new FormData();form.append('metadata',new Blob([JSON.stringify({name})],{type:'application/json'}));form.append('file',blob);
+  const post=()=>fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{Authorization:'Bearer '+tok},body:form});
+  let r=id?await fetch(`https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart`,{method:'PATCH',headers:{Authorization:'Bearer '+tok},body:form}):await post();
+  if(!r.ok&&id){lset(key,null);r=await post();}
+  if(!r.ok)throw new Error('Drive upload failed ('+r.status+').');
+  lset(key,(await r.json()).id);
+}
+function gSave(){lset('g_cid',$('#gcid').value.trim()||null);alert('Saved.');}
+async function gUp(kind){
+  try{
+    if(kind==='backup'){await driveUpload(bkName().replace(/_\d{4}-\d{2}-\d{2}/,''),new Blob([JSON.stringify(await buildBackup())],{type:'application/json'}));lset('bk_'+me.id,today());}
+    else await driveUpload(fname(month),new Blob([XLSX.write(await buildWb(month),{type:'array',bookType:'xlsx'})],{type:XMIME}));
+    alert('Uploaded to your Google Drive.');draw();
+  }catch(e){alert(e.message);}
+}
+
+/* ---------- Main UI ---------- */
+function go(x){tab=x;document.querySelectorAll('.pane').forEach(e=>e.style.display=e.id==='p-'+x?'':'none');document.querySelectorAll('.nb').forEach(b=>b.classList.toggle('on',b.dataset.t===x));scrollTo(0,0);if(x==='perf')renderPerf();}
+const rname=()=>isS?'Area Supervisor':isM?'Manager':'Branch Assistant';
+const I_DASH='<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>';
+const I_ADD='<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>';
+const I_SET='<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>';
+const I_TEAM='<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11a3 3 0 1 0 0-6M21.5 20c0-2.6-1.6-4.6-4-5.5"/>';
+function mainView(){
+  const who=id=>isM?`<select id="${id}" onchange="draw()">${people.filter(p=>p.role!=='manager'||p.id===me.id).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select>`:'';
+  const hdr=t=>`<div class="ttl"><h1>${t}</h1>${avatar(me,'sm')}</div>`;
+  const nb=(t,l,ic)=>`<button class="nb" data-t="${t}" onclick="go('${t}')">${svg(ic)}${l}</button>`;
+  $('#app').innerHTML=`<div class="main"><div id="ofl" style="padding-top:10px"></div>
+  <div class="pane" id="p-dash">${hdr(isS?'Area Dashboard':'Dashboard')}${isS?'':'<div class="stories" id="st"></div>'}
+  <input id="mo" type="month" value="${month}" onchange="month=this.value;load().then(draw)">
+  <div id="remind"></div>${isS?'':`<button class="gbtn" style="margin-bottom:8px" onclick="sendReport(month)">📤 Send to Supervisor (XLSX)</button>`}
+  <div class="r" style="margin-bottom:12px"><button onclick="exp('csv')">⬇ CSV</button><button onclick="exp('xlsx')">⬇ XLSX</button></div>
+  <div id="hero"></div><div class="grid" id="cards"></div>
+  ${isS?'<div id="brs"></div>':`<div class="card"><h2>${isM?'Team Summary':'My Summary'}</h2><div class="s" id="sum"></div></div>`}</div>
+  ${isS?'':`<div class="pane" id="p-entry">${hdr('Daily Entry')}${isM?`<small style="margin-bottom:4px">For:</small>${who('who')}`:''}
+  <div class="card"><h2>Tap Entry · PCs</h2><div class="taps" id="taps"></div></div>
+  <div class="card"><h2>Manual Entry · with Amount</h2>
+  <div class="r"><input id="dt" type="date" value="${today()}"><select id="pr">${actAmts().map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('')}</select></div>
+  <div class="r"><input id="pc" type="number" min="1" value="1" placeholder="PCs"><input id="am" type="number" min="0" placeholder="Amount ₱"></div>
+  <button class="gbtn" onclick="add()">Add</button></div>
+  <div class="card"><h2 id="tdh">Today</h2><div id="tds"></div></div>
+  <details class="card"><summary style="font-weight:700;cursor:pointer">All entries this month (<span id="ec">0</span>) ▾</summary><div id="list" style="margin-top:8px"></div></details></div>`}
+  <div class="pane" id="p-tk">${hdr(isS?'TakeOut Monitor':'TakeOut Pawn')}
+  ${isS?'<div class="r" id="tkchips" style="margin-bottom:10px"></div>':`<div class="card">${isM?`<small style="margin-bottom:4px">For:</small>${who('twho')}`:''}
+  <div id="tkinfo" style="margin-bottom:10px"></div>
+  <select id="tkby"><option value="Branch Associate" ${isM?'':'selected'}>Takeout By: Branch Associate</option><option value="Branch Manager" ${isM?'selected':''}>Takeout By: Branch Manager</option></select>
+  <input id="tkc" placeholder="Customer Classification"><input id="tkn" placeholder="Name of Customer">
+  <div class="r"><div><small style="margin-bottom:2px">Date of Maturity</small><input id="tkd" type="date"></div><div><small style="margin-bottom:2px">No. of Pawntickets</small><input id="tkp" type="number" min="1" value="1"></div></div>
+  <textarea id="tki" rows="3" placeholder="Description of Item(s)&#10;e.g. 1 def wedding ring, 1.60 g, 18k"></textarea>
+  <textarea id="tkr" rows="2" placeholder="Reason"></textarea>
+  <div class="r"><input id="tka" type="number" min="0" placeholder="Competitor Principal ₱"><input id="tkv" type="number" min="0" placeholder="PPS Appraisal ₱"></div>
+  <div class="r"><input id="tko" type="number" min="0" placeholder="OA Amount ₱"><input id="tkq" type="number" min="0" step="0.01" placeholder="OA Percentage %"></div>
+  <button class="gbtn" onclick="tkAdd()">Submit Request</button>
+  <small style="margin-top:8px">Your Area Supervisor reviews the request in the app. Once approved, the Competitor Principal and the number of pawntickets are counted in the TakeOut summary automatically. You can also nudge them on Messenger.</small></div>`}
+  <div class="r" style="margin-bottom:12px"><button onclick="tkExp('csv')">⬇ CSV</button><button onclick="tkExp('xlsx')">⬇ XLSX</button></div><div id="tklist"></div></div>
+  ${isS?`<div class="pane" id="p-team">${hdr('Team')}<small style="margin-bottom:8px">Update the accounts of managers and assistants in your area.</small><div class="card" id="areac"></div><div id="team"></div></div>`:''}
+  <div class="pane" id="p-set">${hdr('Settings')}
+  <div class="card" style="display:flex;gap:12px;align-items:center">${avatar(me,'lg')}
+  <div><b>${esc(me.name)}</b> <span class="pill">${esc(ini(me.name))}</span><small>${me.emp_no?'Emp. No. '+esc(me.emp_no)+' · ':''}${rname()}${isS?' · Area '+esc(me.area||'—'):' · '+esc(me.branch)+(ainfo&&ainfo.area?' · Area '+esc(ainfo.area):'')}</small></div></div>
+  ${isM?`<div class="card"><h2>Auxiliary Products</h2><div id="prodl"></div>
+  <small style="margin:8px 0 4px">Add a product. It appears automatically on every Branch Assistant account.</small>
+  <input id="pn" placeholder="Product name"><div class="r"><input id="ps" maxlength="14" placeholder="Short label"><select id="pk"><option value="tap">Tap · PCs only</option><option value="amt">Manual · PCs + Amount</option></select></div>
+  <button class="gbtn" onclick="prodAdd()">Add Product</button></div>`:''}
+  <div id="prod-tgt-card"></div>
+  <div class="card"><h2>Change Password</h2><input id="np" type="password" placeholder="New password (min. 8)"><input id="np2" type="password" placeholder="Repeat new password">
+  <button class="gbtn" onclick="chpw()">Save</button></div>
+  <div class="card"><h2>Two-Step Verification</h2><div id="mfac"></div></div>
+  ${isS?`<div class="card"><h2>My Area</h2><div class="lr"><div><b>Area ${esc(me.area||'—')}</b><small>Your Area code</small></div></div><input id="amsg" placeholder="Your Messenger username or link" value="${esc(me.messenger||'')}"><button class="gbtn" onclick="msgSave()">Save</button><small style="margin-top:6px">Everyone in your branches uses this to reach you on Messenger.</small></div>`:`<div class="card"><h2>My Area Supervisor</h2><div id="asinfo"></div></div>`}
+  <div class="card"><h2>App Lock</h2><div id="lockc">${lockHtml()}</div></div>
+  <div class="card"><h2>Backup</h2><div id="bkst"></div>
+  <button onclick="backupDl()">⬇ Download backup file</button>
+  <label class="fbtn">Restore from backup file<input type="file" accept=".json,application/json" onchange="restore(this)" hidden></label>
+  <small style="margin-top:6px">Your sales and TakeOut records are stored online. The backup file protects your settings and pending updates on this phone.</small></div>
+  <button onclick="logout()">Log out</button></div></div>
+  
+  <div class="pane" id="p-perf"></div>
+  <div class="nav"><div>${nb('dash','Dashboard',I_DASH)}${isS?'':nb('entry','Daily Entry',I_ADD)}${nb('tk','TakeOut',IC['TakeOut Pawn'])}${isS?nb('team','Team',I_TEAM):''}${nb('perf','Perform','<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>')}${nb('set','Settings',I_SET)}</div></div>`;
+  go(tab);mfaCard();
+}
+const tblHtml=m=>{const isA=h=>/Amt$|Amount$/.test(h);return '<table>'+m.map((r,i)=>'<tr>'+r.map((v,j)=>i?`<td>${isA(m[0][j])?peso(v):esc(v)}</td>`:`<th>${esc(v)}</th>`).join('')+'</tr>').join('')+'</table>';};
+function branchesHtml(){
+  const bs=[...new Set(staff().map(p=>p.branch))].sort();
+  if(!bs.length)return '<small>No branches yet.</small>';
+  return '<h2 style="margin:6px 0 8px">Branches</h2>'+bs.map(b=>{
+    const ids=staff().filter(p=>p.branch===b).map(p=>p.id),mine=rows.filter(r=>ids.includes(r.associate_id));
+    const pcs=mine.reduce((a,r)=>a+r.pcs,0),amt=mine.reduce((a,r)=>a+Number(r.amount),0);
+    return `<details class="card"><summary style="cursor:pointer"><b>${esc(b)}</b> · ${ids.length} staff<small style="display:inline;margin-left:6px">${pcs} PCs · ${peso(amt)}</small></summary><div class="s" style="margin-top:8px">${tblHtml(matrix(mine,ids,PL))}</div></details>`;}).join('');
+}
+function tkCard(x){
+  const s=x.status,L={pending:'Pending',approved:'Approved',rejected:'Rejected'},who=x.associate_id===me.id?'Me':nm(x.associate_id);
+  const line=(a,b)=>b?`<small><b style="color:#12201a">${a}:</b> ${b}</small>`:'';
+  const act=isS?(s==='pending'?`<button class="gbtn" onclick="tkDecide('${x.id}','approved')">Approve</button><button onclick="tkDecide('${x.id}','rejected')">Reject</button>`:`<button onclick="tkDecide('${x.id}','pending')">Reopen</button>`):(s==='pending'?`<button onclick="tkNotify('${x.id}')">Notify on Messenger</button>`:'');
+  const del=(isS||s==='pending')?`<button class="x" style="flex:none" onclick="tkDel('${x.id}')">✕</button>`:'';
+  const oa=(x.oa_amount!=null||x.oa_pct!=null)?(x.oa_amount!=null?peso(x.oa_amount):'-')+' / '+(x.oa_pct!=null?x.oa_pct+'%':'-'):'';
+  return `<div class="tk ${s}"><div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>${esc(x.full_name)}</b><small>${x.customer_class?esc(x.customer_class)+' · ':''}${fd(x.req_date)} · ${esc(who)} · ${esc(x.branch)}</small></div><div style="text-align:right"><b>${peso(x.principal)}</b><br><span class="badge ${s}">${L[s]}</span>${x.pending_sync?' <span class="badge pending">⏳</span>':''}</div></div>
+  <div style="margin-top:6px;white-space:pre-wrap;font-size:13px">${esc(x.item)}</div>
+  ${line('Maturity',x.maturity?esc(fd(x.maturity)):'')}${line('Pawntickets',x.pcs)}${line('Reason',esc(x.reason||''))}${line('PPS Appraisal',x.pps_appraisal!=null?peso(x.pps_appraisal):'')}${line('OA',oa)}${line('Takeout by',esc(x.takeout_by||''))}${line('Mobile',esc(x.mobile||''))}${line('Current pawnshop',esc(x.pawnshop||''))}<small>${esc(x.ref)}</small>
+  ${act||del?`<div class="r" style="margin-top:8px">${act}${del}</div>`:''}</div>`;
+}
+function areaHtml(){
+  if(!me.area)return '<b>No Area code on this account</b><small>Ask the app owner to set it.</small>';
+  const mine=brs.filter(b=>b.area===me.area);
+  return `<h2>Area ${esc(me.area)} · Branches</h2>${mine.map(b=>{const n=staff().filter(p=>p.branch===b.code).length;return `<div class="lr"><div><b>${esc(b.code)}</b><small>${n} staff</small></div>${n?'':`<button onclick="branchDel('${b.code}')">Remove</button>`}</div>`;}).join('')||'<small>No branches yet.</small>'}
+  <small style="margin:8px 0 4px">Add a branch. Staff can only sign up with a branch you registered.</small><div class="r"><input id="nbc" maxlength="3" placeholder="Branch code (3 letters)" style="text-transform:uppercase"><button class="gbtn" style="flex:none;width:auto" onclick="branchAdd()">Add</button></div>`;
+}
+async function branchAdd(){
+  if(!navigator.onLine)return alert('Internet is required.');
+  const c=$('#nbc').value.trim().toUpperCase();
+  if(!/^[A-Z]{3}$/.test(c)||c==='ALL')return alert('Branch code must be exactly 3 letters.');
+  const {error}=await sb.from('branches').insert({code:c,area:me.area});
+  if(error)return alert(/duplicate|unique/i.test(error.message)?'That branch code is already registered.':error.message);
+  await load();draw();
+}
+async function branchDel(c){
+  if(!navigator.onLine)return alert('Internet is required.');
+  if(!confirm('Remove branch '+c+'?'))return;
+  const {error}=await sb.from('branches').delete().eq('code',c);
+  if(error)return alert(error.message);
+  await load();draw();
+}
+async function msgSave(){
+  if(!navigator.onLine)return alert('Internet is required.');
+  const v=$('#amsg').value.trim().slice(0,100);
+  const {error}=await sb.from('profiles').update({messenger:v||null}).eq('id',me.id);
+  if(error)return alert(error.message);
+  me.messenger=v||null;lset('snap_'+me.id,JSON.stringify({me}));alert('Saved.');
+}
+function tmForm(p){
+  const o=(v,l,c)=>`<option value="${v}" ${c?'selected':''}>${l}</option>`;
+  return `<div style="margin-top:10px"><input id="en" value="${esc(p.name)}" placeholder="Full name">
+  <div class="r"><select id="eg">${o('','Gender',!p.gender)}${o('M','Male',p.gender==='M')}${o('F','Female',p.gender==='F')}</select><input id="eb" maxlength="3" value="${esc(p.branch)}" style="text-transform:uppercase"></div>
+  <div class="r"><select id="er">${o('associate','Branch Assistant',p.role!=='manager')}${o('manager','Manager',p.role==='manager')}</select><select id="ea">${o('true','Active',p.active!==false)}${o('false','Inactive',p.active===false)}</select></div>
+  <div class="r"><button class="gbtn" onclick="tmSave('${p.id}')">Save</button><button onclick="tmEdit(null)">Cancel</button></div></div>`;
+}
+function tmEdit(id){window._ed=window._ed===id?null:id;draw();}
+async function tmSave(id){
+  if(!navigator.onLine)return alert('Internet is required to update accounts.');
+  const upd={name:$('#en').value.trim(),gender:$('#eg').value||null,branch:$('#eb').value.trim().toUpperCase(),role:$('#er').value,active:$('#ea').value==='true'};
+  if(upd.name.length<2)return alert('Enter the full name.');
+  if(!/^[A-Z]{3}$/.test(upd.branch)||upd.branch==='ALL')return alert('Branch code must be exactly 3 letters.');
+  const {error}=await sb.from('profiles').update(upd).eq('id',id);
+  if(error)return alert(/duplicate|unique/i.test(error.message)?'That branch already has a manager.':/row-level|policy/i.test(error.message)?'That branch is not in your area.':error.message);
+  window._ed=null;await load();draw();
+}
+function teamHtml(){
+  const bs=[...new Set(staff().map(p=>p.branch))].sort();
+  if(!bs.length)return '<small>No staff yet.</small>';
+  return bs.map(b=>`<h2 style="margin:10px 0 6px">Branch ${esc(b)}</h2>`+staff().filter(p=>p.branch===b).map(p=>`<div class="card" style="padding:12px"><div class="ent" style="padding:0">${avatar(p,'sm')}<div class="tx"><b>${esc(p.name)}</b><small>${p.role==='manager'?'Manager':'Branch Assistant'} · ${esc(p.emp_no||'no emp. no.')}${p.active===false?' · Inactive':''}</small></div><button class="x" style="width:auto;padding:0 12px" onclick="tmEdit('${p.id}')">Edit</button></div>${window._ed===p.id?tmForm(p):''}</div>`).join('')).join('');
+}
+const ICONS_UNUSED=0;
+
+/* ========== PERFORMANCE MODULE ========== */
+const PERF_KEY=()=>'perf_targets_'+me.id+'_'+month;
+function getTargets(){try{return JSON.parse(ls(PERF_KEY())||'null')||{};}catch(e){return {};}}
+function setTargets(t){lset(PERF_KEY(),JSON.stringify(t));}
+
+function daysInMonth(m){const[y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate();}
+function todayDayNum(){const d=new Date(),t=today();if(!t.startsWith(month))return daysInMonth(month);return +t.slice(8,10);}
+function workDaysPassed(){return Math.max(1,todayDayNum());}
+function workDaysTotal(){return daysInMonth(month);}
+
+
+/* ===== PER-PRODUCT TARGETS ===== */
+const PROD_TGTS_KEY=()=>'prod_tgts_'+me.branch+'_'+month;
+function getProdTargets(){try{return JSON.parse(ls(PROD_TGTS_KEY())||'null')||{};}catch(e){return {};}}
+function setProdTargets(t){lset(PROD_TGTS_KEY(),JSON.stringify(t));}
+
+function perfData(){
+  const tgts=getTargets();
+  const totPcs=rows.reduce((a,r)=>a+r.pcs,0);
+  const totAmt=rows.reduce((a,r)=>a+Number(r.amount),0);
+  const tgtPcs=+(tgts.pcs||0);
+  const tgtAmt=+(tgts.amt||0);
+  const passed=workDaysPassed();
+  const total=workDaysTotal();
+  const pctDay=passed/total;
+  const fPcs=passed>0?Math.round(totPcs/pctDay):0;
+  const fAmt=passed>0?Math.round(totAmt/pctDay):0;
+  return {totPcs,totAmt,tgtPcs,tgtAmt,fPcs,fAmt,passed,total};
+}
+
+function kpiHtml(){
+  const {totPcs,totAmt,tgtPcs,tgtAmt}=perfData();
+  const tgts=getTargets();
+  const pt=getProdTargets();
+  let h='<div class="card"><h2>🎯 KPI Progress · '+mlabel(month)+'</h2>';
+  // Overall KPI bars
+  if(tgtPcs||tgtAmt){
+    if(tgtPcs){h+='<b style="font-size:13px">Total PCs Target</b>';h+=kpiBar(totPcs,tgtPcs,'pcs');}
+    if(tgtAmt){h+='<b style="font-size:13px;display:block;margin-top:10px">Total Amount Target</b>';h+=kpiBar(totAmt,tgtAmt,'amt');}
+  }else{h+='<small>No overall targets set yet for this month.</small>';}
+  // Per-product breakdown
+  const prodTgts=Object.entries(pt);
+  if(prodTgts.length){
+    h+='<div style="margin-top:12px;border-top:1px solid #eef3f1;padding-top:10px"><b style="font-size:13px">By Product</b>';
+    prodTgts.forEach(([pname,pt2])=>{
+      const pcs=rows.filter(r=>r.product===pname).reduce((a,r)=>a+r.pcs,0);
+      const amt=rows.filter(r=>r.product===pname).reduce((a,r)=>a+Number(r.amount),0);
+      h+=`<div style="margin-top:8px"><small style="font-weight:600;color:#12201a">${esc(pname)}</small>`;
+      if(pt2.pcs)h+=kpiBar(pcs,pt2.pcs,'pcs');
+      if(pt2.amt)h+=kpiBar(amt,pt2.amt,'amt');
+      h+='</div>';
+    });
+    h+='</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function prodTargetsCardHtml(){
+  if(!isM)return '';
+  const tgts=getTargets();
+  const pt=getProdTargets();
+  const actProds=PL.filter(p=>p.active||p.k==='tap');
+  let h='<div class="card"><h2>⚙ Monthly Targets · '+mlabel(month)+'</h2><small style="margin-bottom:10px">Set for your branch. Associates can see these targets in their Performance tab.</small>';
+  h+='<b style="font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px">Overall</b>';
+  h+=`<div class="target-input-row"><label>Total PCs</label><input id="tgt-pcs" type="number" min="0" placeholder="e.g. 200" value="${esc(tgts.pcs||'')}"></div>`;
+  h+=`<div class="target-input-row"><label>Total Amt</label><input id="tgt-amt" type="number" min="0" placeholder="e.g. 50000" value="${esc(tgts.amt||'')}"></div>`;
+  h+='<b style="font-size:12px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;display:block;margin-top:10px">Per Product</b>';
+  actProds.forEach((p,i)=>{
+    const ptv=pt[p.n]||{};
+    h+=`<div style="background:#fff;border-radius:10px;padding:8px 10px;margin-bottom:6px"><b style="font-size:12px">${esc(p.n)}</b>`;
+    h+=`<div style="display:flex;gap:6px;margin-top:4px"><input type="number" min="0" placeholder="PCs target" id="ppt-pcs-${i}" value="${esc(ptv.pcs||'')}" style="margin-bottom:0"><input type="number" min="0" placeholder="Amt target" id="ppt-amt-${i}" value="${esc(ptv.amt||'')}" style="margin-bottom:0"></div></div>`;
+  });
+  h+=`<button class="gbtn" onclick="saveTargets()">Save All Targets</button>`;
+  h+='</div>';
+  return h;
+}
+
+function saveTargets(){
+  const pcs=$('#tgt-pcs'),$amt=$('#tgt-amt');
+  if(pcs)setTargets({pcs:+(pcs.value)||0,amt:+($amt&&$amt.value)||0});
+  const actProds=PL.filter(p=>p.active||p.k==='tap');
+  const pt={};
+  actProds.forEach((p,i)=>{
+    const pcsEl=$('#ppt-pcs-'+i),amtEl=$('#ppt-amt-'+i);
+    if(!pcsEl)return;
+    const v={pcs:+(pcsEl.value)||0,amt:+(amtEl.value)||0};
+    if(v.pcs||v.amt)pt[p.n]=v;
+  });
+  setProdTargets(pt);
+  alert('Targets saved!');
+  draw();go('perf');
+}
+/* ===== END PER-PRODUCT TARGETS ===== */
+
+
+function perfData(){
+  const tgts=getTargets();
+  // For supervisor, use area totals but no personal target
+  const myRows=isS?rows:rows.filter(r=>r.associate_id===me.id||(isM&&staff().some(p=>p.id===r.associate_id)));
+  const totPcs=myRows.reduce((a,r)=>a+r.pcs,0);
+  const totAmt=myRows.reduce((a,r)=>a+Number(r.amount),0);
+  const tgtPcs=isS?0:+(tgts.pcs||0);
+  const tgtAmt=isS?0:+(tgts.amt||0);
+  const passed=workDaysPassed();
+  const total=workDaysTotal();
+  const pctDay=passed/total;
+  const fPcs=passed>0?Math.round(totPcs/pctDay):0;
+  const fAmt=passed>0?Math.round(totAmt/pctDay):0;
+  return {totPcs,totAmt,tgtPcs,tgtAmt,fPcs,fAmt,passed,total,myRows};
+}
+
+
+function kpiBar(val,tgt,type){
+  if(!tgt)return '';
+  const pct=Math.min(100,Math.round(val/tgt*100));
+  const cls=pct>=100?'done':pct>=75?'warn':'danger';
+  const lbl=cls==='done'?'✓ Done':pct+'%';
+  return `<div class="kpi-bar"><div class="kpi-fill ${cls}" style="width:${pct}%"></div></div>
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--mu)">
+    <span>${type==='amt'?peso(val):val+' pcs'} of ${type==='amt'?peso(tgt):tgt+' pcs'}</span>
+    <span class="pct-badge ${cls}">${lbl}</span>
+  </div>`;
+}
+
+function forecastHtml(){
+  const {totPcs,totAmt,tgtPcs,tgtAmt,fPcs,fAmt,passed,total}=perfData();
+  const tgts=getTargets();
+  let h='<div class="card"><h2>📡 Smart Forecast</h2>';
+  h+=`<div class="stat-row"><span>Days passed</span><b>${passed} / ${total}</b></div>`;
+  if(tgtPcs){
+    const cls=fPcs>=tgtPcs?'done':fPcs>=tgtPcs*0.9?'warn':'danger';
+    const msg=fPcs>=tgtPcs?'🎯 On track to hit PCs target!':fPcs>=tgtPcs*0.9?'⚠ Close — push harder on PCs!':'🚨 Need to accelerate PCs pace!';
+    h+=`<div class="stat-row"><span>Forecast PCs (EOM)</span><b class="${cls}">${fPcs} pcs</b></div>`;
+    h+=`<div class="action-item ${cls==='done'?'ok':cls==='warn'?'':' urgent'}" style="margin-top:4px">${msg}</div>`;
+  }
+  if(tgtAmt){
+    const cls=fAmt>=tgtAmt?'done':fAmt>=tgtAmt*0.9?'warn':'danger';
+    const msg=fAmt>=tgtAmt?'🎯 Amount target is achievable!':fAmt>=tgtAmt*0.9?'⚠ Almost there — need a few more amounts!':'🚨 Amount pace is behind target!';
+    h+=`<div class="stat-row"><span>Forecast Amount (EOM)</span><b class="${cls}">${peso(fAmt)}</b></div>`;
+    h+=`<div class="action-item ${cls==='done'?'ok':cls==='warn'?'':' urgent'}" style="margin-top:4px">${msg}</div>`;
+  }
+  if(!isS&&!tgtPcs&&!tgtAmt)h+='<small>Set your monthly targets above to see your forecast.</small>';
+  h+='</div>';
+  return h;
+}
+
+function leaderboardHtml(){
+  if(!isM&&!isS)return '';
+  const ids=staff().map(p=>p.id);
+  if(!ids.length)return '';
+  const board=ids.map(id=>{
+    const mine=rows.filter(r=>r.associate_id===id);
+    const pcs=mine.reduce((a,r)=>a+r.pcs,0);
+    const amt=mine.reduce((a,r)=>a+Number(r.amount),0);
+    return {id,pcs,amt};
+  }).sort((a,b)=>b.pcs-a.pcs||b.amt-a.amt);
+  const medals=['🥇','🥈','🥉'];
+  const rnks=['rank-1','rank-2','rank-3'];
+  let h='<div class="card"><h2>🏆 Leaderboard · '+mlabel(month)+'</h2>';
+  h+=board.map((x,i)=>{
+    const p=pf(x.id);
+    const badge=medals[i]||`#${i+1}`;
+    return `<div class="stat-row">${avatar(p,'sm')}<div style="flex:1;min-width:0;margin-left:8px"><b class="${rnks[i]||''}">${badge} ${esc(p?p.name:'?')}</b><small>${esc(p?p.branch:'')}</small></div><div style="text-align:right"><b>${x.pcs} pcs</b><small>${peso(x.amt)}</small></div></div>`;
+  }).join('');
+  h+='</div>';
+  return h;
+}
+
+function actionPlanHtml(){
+  const {totPcs,totAmt,tgtPcs,tgtAmt,fPcs,fAmt,passed,total}=perfData();
+  const remaining=total-passed;
+  let actions=[];
+  if(isS){actions.push({ok:true,text:`📊 Area total this month: <b>${totPcs} PCs · ${peso(totAmt)}</b> across all branches.`});}
+  if(tgtPcs&&totPcs<tgtPcs){
+    const needed=tgtPcs-totPcs;
+    const perDay=remaining>0?Math.ceil(needed/remaining):needed;
+    actions.push({urgent:fPcs<tgtPcs*0.8,text:`Need <b>${needed} more PCs</b> to hit target — aim for <b>${perDay} PCs/day</b> for the remaining ${remaining} days.`});
+  } else if(tgtPcs&&totPcs>=tgtPcs){
+    actions.push({ok:true,text:`✅ <b>PCs target achieved!</b> You've hit ${totPcs} PCs vs ${tgtPcs} target.`});
+  }
+  if(tgtAmt&&totAmt<tgtAmt){
+    const needed=tgtAmt-totAmt;
+    const perDay=remaining>0?Math.ceil(needed/remaining):needed;
+    actions.push({urgent:fAmt<tgtAmt*0.8,text:`Need <b>${peso(needed)} more</b> to hit amount target — push for <b>${peso(perDay)}/day</b> in the next ${remaining} days.`});
+  } else if(tgtAmt&&totAmt>=tgtAmt){
+    actions.push({ok:true,text:`✅ <b>Amount target achieved!</b> You've posted ${peso(totAmt)}.`});
+  }
+  if(!actions.length&&!tgtPcs&&!tgtAmt){
+    actions.push({text:'💡 Set your monthly targets in the KPI section to get a personalized action plan.'});
+  }
+  // Identify weakest product
+  PL.forEach(p=>{
+    const pcs=rows.filter(r=>r.product===p.n).reduce((a,r)=>a+r.pcs,0);
+    if(pcs===0&&p.active)actions.push({urgent:true,text:`⚠ <b>${esc(p.n)}</b> has 0 entries this month — make sure it's being tracked.`});
+  });
+  let h='<div class="card"><h2>📋 Action Plan</h2>';
+  h+=actions.map(a=>`<div class="action-item ${a.urgent?'urgent':a.ok?'ok':''}">${a.text}</div>`).join('');
+  h+='</div>';
+  return h;
+}
+
+function historyHtml(){
+  // Show last 6 months PCs and Amount from localStorage snapshots
+  const now=new Date(),results=[];
+  for(let i=5;i>=0;i--){
+    const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+    const m=d.toISOString().slice(0,7);
+    const k='hist_'+me.id+'_'+m;
+    const cached=ls(k);
+    let pcs=0,amt=0;
+    if(cached){try{const o=JSON.parse(cached);pcs=o.pcs||0;amt=o.amt||0;}catch(e){}}
+    if(m===month){pcs=rows.reduce((a,r)=>a+r.pcs,0);amt=rows.reduce((a,r)=>a+Number(r.amount),0);lset(k,JSON.stringify({pcs,amt}));}
+    results.push({m,label:MON[d.getMonth()],pcs,amt});
+  }
+  const maxPcs=Math.max(1,...results.map(x=>x.pcs));
+  const maxAmt=Math.max(1,...results.map(x=>x.amt));
+  let h='<div class="card"><h2>📈 Performance History</h2>';
+  h+='<small style="margin-bottom:6px">PCs — last 6 months</small>';
+  h+='<div class="hist-bar-wrap">'+results.map(x=>`<div style="flex:1;text-align:center"><div class="hist-bar ${x.m===month?'cur':''}" style="height:${Math.round(x.pcs/maxPcs*52)+8}px" title="${x.label}: ${x.pcs} pcs"></div><div class="hist-label">${x.label}</div></div>`).join('')+'</div>';
+  h+='<small style="margin:12px 0 6px;display:block">Amount — last 6 months</small>';
+  h+='<div class="hist-bar-wrap">'+results.map(x=>`<div style="flex:1;text-align:center"><div class="hist-bar ${x.m===month?'cur':''}" style="height:${Math.round(x.amt/maxAmt*52)+8}px;background:var(--gold);opacity:${x.m===month?1:.7}" title="${x.label}: ${peso(x.amt)}"></div><div class="hist-label">${x.label}</div></div>`).join('')+'</div>';
+  const trend=results.length>=2?results[results.length-1].pcs-results[results.length-2].pcs:0;
+  if(trend>0)h+=`<div class="action-item ok" style="margin-top:8px">📈 Up ${trend} PCs vs last month — keep it up!</div>`;
+  else if(trend<0)h+=`<div class="action-item urgent" style="margin-top:8px">📉 Down ${Math.abs(trend)} PCs vs last month — time to push!</div>`;
+  h+='</div>';
+  return h;
+}
+
+/* kpiHtml + saveTargets moved to NEW_KPI_BLOCK above */
+
+function renderPerf(){
+  const el=$('#p-perf');if(!el)return;
+  PL=plist(rows);
+  let h='';
+  h+=kpiHtml();
+  h+=forecastHtml();
+  h+=actionPlanHtml();
+  if(isM||isS)h+=leaderboardHtml();
+  h+=historyHtml();
+  el.innerHTML=`<div class="ttl"><h1>Performance</h1>${avatar(me,'sm')}</div>${h}`;
+}
+/* ========== END PERFORMANCE MODULE ========== */
+
+function draw(){
+  if(!me||!$('#hero'))return;
+  PL=plist(rows);
+  $('#ofl').innerHTML=oflHtml();
+  const st=$('#st');if(st)st.innerHTML=staff().map(p=>`<div class="st">${avatar(p)}${esc(ini(p.name))}</div>`).join('');
+  const tp=PL.map(p=>{const m=rows.filter(r=>r.product===p.n);return {pcs:m.reduce((a,r)=>a+r.pcs,0),amt:m.reduce((a,r)=>a+Number(r.amount),0)};});
+  const totAmt=tp.reduce((a,x)=>a+x.amt,0),totPcs=tp.reduce((a,x)=>a+x.pcs,0),mx=Math.max(0,...tp.map(x=>x.pcs));
+  $('#hero').innerHTML=`<div class="hero"><small>${isS?'Area '+esc(me.area||'')+' total':'Total sales'} · ${mlabel(month)}${!isS&&ainfo&&ainfo.area?' · Area '+esc(ainfo.area):''}</small><div class="big">${peso(totAmt)}</div><b>${totPcs} PCs</b> · ${rows.length} entries</div>`;
+  const top=mx>0?tp.findIndex(x=>x.pcs===mx):-1;
+  $('#cards').innerHTML=PL.map((p,i)=>`<div class="card ${i===top?'hl':''}"><div class="ic">${icon(p.n)}</div><div class="pn">${esc(p.n)}</div><div class="pv">${tp[i].pcs}<span style="font-size:13px;font-weight:500"> pcs</span></div>${p.k!=='tap'?`<small>${peso(tp[i].amt)}</small>`:'<small>&nbsp;</small>'}</div>`).join('');
+  if(isS)$('#brs').innerHTML=branchesHtml();
+  else $('#sum').innerHTML=tblHtml(matrix(rows,staff().map(p=>p.id),PL));
+  const t=$('#taps');
+  if(t){const w=tgt(),d=today();t.innerHTML=actTaps().map((p,i)=>{const c=rows.filter(r=>r.product===p.n&&r.sale_date===d&&r.associate_id===w).reduce((a,r)=>a+r.pcs,0);
+    return `<div class="tap"><button class="tp" onclick="tap(${i})"><span>${esc(p.n)}</span><span class="cnt">${c}</span></button><button class="mn" onclick="untap(${i})">−</button></div>`;}).join('');}
+  const tdEl=$('#tds');
+  if(tdEl){const w=tgt(),d=today(),mine=rows.filter(r=>r.sale_date===d&&r.associate_id===w);
+    const pcs=mine.reduce((a,r)=>a+r.pcs,0),amt=mine.reduce((a,r)=>a+Number(r.amount),0);
+    const by=PL.map(p=>{const q=mine.filter(r=>r.product===p.n);return {p,pcs:q.reduce((a,r)=>a+r.pcs,0),amt:q.reduce((a,r)=>a+Number(r.amount),0)};}).filter(x=>x.pcs);
+    $('#tdh').textContent='Today · '+(isM?nm(w):'Me');
+    tdEl.innerHTML=by.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${by.map(x=>`<span class="pill" style="background:#fff;border:1px solid #d9e2de;color:#12201a">${esc(x.p.s)} · ${x.pcs}${x.amt?' · '+peso(x.amt):''}</span>`).join('')}</div><b>${pcs} PCs${amt?' · '+peso(amt):''}</b>`:'<small>No entries today yet.</small>';
+    $('#ec').textContent=rows.length;}
+  const ls_=$('#list');
+  if(ls_)ls_.innerHTML=rows.length?rows.map(r=>`<div class="ent">${avatar(pf(r.associate_id),'sm')}<div class="tx"><b>${esc(nm(r.associate_id))}</b><small>${r.pending?'⏳ ':''}${esc(r.product)} · ${r.pcs} pcs${r.amount>0?' · '+peso(r.amount):''}</small></div><small class="rt">${fd(r.sale_date)}</small><button class="x" onclick="del('${r.id}')">✕</button></div>`).join(''):'<small>No entries this month yet.</small>';
+  const pend=tks.filter(x=>x.status==='pending').length;
+  $('#remind').innerHTML=isS?(!me.area?'<div class="banner"><b>Your account has no Area code yet. Ask the app owner to set it.</b></div>':pend?`<div class="banner"><b>${pend} TakeOut request(s) waiting for approval</b><button class="gbtn" style="margin-top:8px" onclick="go('tk')">Review now</button></div>`:''):remindHtml();
+  const chips=$('#tkchips');
+  if(chips)chips.innerHTML=['pending','approved','rejected','all'].map(f=>`<button class="${tkf===f?'gbtn':''}" onclick="setTkf('${f}')">${f[0].toUpperCase()+f.slice(1)}${f==='pending'&&pend?' ('+pend+')':''}</button>`).join('');
+  const L=isS?tks.filter(x=>tkf==='all'||x.status===tkf):tks;
+  let h='';
+  if(isS){h=[...new Set(L.map(x=>x.branch))].sort().map(b=>{const g=L.filter(x=>x.branch===b),ap=g.filter(x=>x.status==='approved').reduce((a,x)=>a+Number(x.principal),0);
+    return `<h2 style="margin:12px 0 6px">Branch ${esc(b)} <span class="pill">${g.length}</span>${ap?` <small style="display:inline">approved ${peso(ap)}</small>`:''}</h2>`+g.map(tkCard).join('');}).join('');}
+  else h=L.map(tkCard).join('');
+  $('#tklist').innerHTML=h||'<small>No TakeOut requests here yet.</small>';
+  const ac=$('#areac');if(ac)ac.innerHTML=areaHtml();
+  const ai=$('#asinfo');if(ai)ai.innerHTML=ainfo&&ainfo.area?`<div class="lr"><div><b>${esc(ainfo.sup_name||'Not assigned yet')}</b><small>Area ${esc(ainfo.area)}${ainfo.sup_messenger?' · Messenger: '+esc(ainfo.sup_messenger):''}</small></div></div>`:'<small>No Area Supervisor is assigned to your branch yet.</small>';
+  const ti=$('#tkinfo');if(ti)ti.innerHTML=`<small><b style="color:#12201a">Branch:</b> ${esc(me.branch)} · <b style="color:#12201a">Branch Manager:</b> ${esc((ainfo&&ainfo.mgr)||'—')} · <b style="color:#12201a">Area Supervisor:</b> ${esc((ainfo&&ainfo.sup_name)||'—')}</small>`;
+  const tm=$('#team');if(tm)tm.innerHTML=teamHtml();
+  const pl=$('#prodl');if(pl)pl.innerHTML=prodHtml();
+  const ptc=$('#prod-tgt-card');if(ptc){PL=plist(rows);ptc.innerHTML=prodTargetsCardHtml();}
+  const bk=$('#bkst');if(bk){const d=ls('bk_'+me.id);bk.innerHTML=`<small style="margin-bottom:8px">${d?'Last backup: '+fd(d):'No backup yet.'}</small>`;}
+}
+sb.auth.onAuthStateChange((ev,s)=>{
+  if(ev==='SIGNED_OUT')unlocked=false;
+  if(ev==='SIGNED_OUT'||(s&&me&&s.user.id!==me.id))setTimeout(()=>{me=null;init();},0);
+});
+window.addEventListener('online',()=>{if(me)sync();});window.addEventListener('offline',()=>{offline=true;if(me)draw();});
+['touchstart','click','keydown'].forEach(e=>addEventListener(e,()=>{lastAct=Date.now();},{passive:true}));
+setInterval(chkLock,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chkLock();});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+init();
+</script></body></html>
